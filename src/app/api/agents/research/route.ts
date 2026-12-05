@@ -22,7 +22,7 @@ function parseAnswer(raw: string, sourceCount: number): ResearchAnswer {
     ? value.limitations.filter((item): item is string => typeof item === "string").map(item => item.trim()).filter(Boolean).slice(0, 6)
     : [];
   const sourceIndices = Array.isArray(value.source_indices)
-    ? [...new Set(value.source_indices.filter((item): item is number => Number.isInteger(item) && item >= 1 && item <= sourceCount))].slice(0, sourceCount)
+    ? [...new Set(value.source_indices.filter((item): item is number => typeof item === "number" && Number.isInteger(item) && item >= 1 && item <= sourceCount))].slice(0, sourceCount)
     : [];
   if (!summary || summary.length > 5000 || findings.length < 1 || findings.some(item => item.length > 1500)) {
     throw new Error("The research model returned an invalid answer.");
