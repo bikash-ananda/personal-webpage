@@ -3,7 +3,7 @@ name: Personal OS CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, "integration/**"]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -80,7 +80,7 @@ jobs:
   deploy-preview:
     name: Deploy Personal AI OS preview
     needs: [validate, database-migrations]
-    if: github.ref == 'refs/heads/integration/bikash-personal-ai-os'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
