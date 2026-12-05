@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { BookOpen, CheckCircle2, CircleAlert, FilePlus2, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import ResearchAgentSynthesis from "@/app/components/ResearchAgentSynthesis";
 
 type RecordItem = { id: string; title: string; body: string; content_type: string; source_uri: string | null; sensitivity: string; tags: string[]; updated_at: string };
 type PendingApproval = { approvalId: string; expiresAt: string; title: string } | null;
@@ -119,6 +120,7 @@ export default function KnowledgeWorkbench({ mode }: { mode: "research" | "knowl
 
   return (
     <div style={{ maxWidth: 900, marginTop: 26, display: "grid", gap: 14 }}>
+      {researchMode ? <ResearchAgentSynthesis /> : null}
       {researchMode ? <section className="panel">
         <div className="panel-head"><div><div className="panel-title">Initial source discovery</div><div className="panel-sub">Free search against English Wikipedia. Verify important claims against primary studies, government sources and independent publications.</div></div><Search size={17}/></div>
         <div style={{ display: "flex", gap: 8 }}>
