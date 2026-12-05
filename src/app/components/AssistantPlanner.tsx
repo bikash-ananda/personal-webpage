@@ -2,7 +2,7 @@
 import { FormEvent,useState } from "react";
 import { Bot, CheckCircle2, CircleAlert, ListTodo, Sparkles } from "lucide-react";
 type PlanTask={title:string;description:string;priority:"low"|"medium"|"high"|"critical";due_in_days:number|null};
-const agents=[["chief_of_staff","Chief of Staff"],["engineering","Project & Engineering"],["research","Research & Learning"],["communications","Communications"],["business_ops","Business Operations"],["infrastructure","Computer & Infrastructure"],["knowledge","Knowledge & Memory"],["voice","Voice Companion"],["agriculture_iot","Agriculture & IoT"],["finance_admin","Finance & Administration"]];
+const agents=[["chief_of_staff","AI Project Manager"],["engineering","Project & Engineering"],["research","AI Research Agent"],["communications","Communications"],["business_ops","Business Operations"],["infrastructure","Computer & Infrastructure"],["knowledge","Knowledge & Memory"],["voice","Voice Companion"],["agriculture_iot","Agriculture & IoT"],["finance_admin","Finance & Administration"]];
 export default function AssistantPlanner({ readOnlyPreview = false }: { readOnlyPreview?: boolean }){
  const [brief,setBrief]=useState(""); const [agentKey,setAgentKey]=useState("chief_of_staff");
  const [tasks,setTasks]=useState<PlanTask[]>([]); const [runId,setRunId]=useState<string|null>(null);
