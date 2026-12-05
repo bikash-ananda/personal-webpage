@@ -88,3 +88,29 @@ Automated regression tests now cover canonicalization, allowlist denial, disable
 - The Communications workspace can list and review those drafts. No email, SMS, social post or other external send action is implemented or enabled.
 - Pending knowledge approvals can be retrieved from the owner-only approval inbox, approved against their exact digest-bound payload, or rejected. Rejection marks the associated run cancelled and records an audit event.
 - These are bounded actions only; the model gateway still requires a configured free provider before model-generated task plans or message content can be produced.
+
+
+## First two operational specialists — implementation slice
+
+The `integration/first-two-agents` branch adds a bounded first operational slice for the Project Manager and Research Agent. It is intentionally built into the existing Personal AI OS; it does not install Paperclip or add another dashboard.
+
+### AI Project Manager (`chief_of_staff`)
+
+- The existing plan endpoint now reads up to 20 active owner projects and 30 unfinished owner tasks before calling the configured AI provider.
+- The model receives this bounded context snapshot together with the owner's brief. The response includes how many projects and unfinished tasks were reviewed.
+- The generated plan remains a proposal stored in `agent_runs`. The owner must approve the exact server-stored run before tasks are inserted atomically into `personal_tasks`.
+- The Project Manager cannot mark tasks complete, edit projects, send messages, modify repositories or deploy services.
+
+### AI Research Agent (`research`)
+
+- A new owner-authenticated `POST /api/agents/research` route searches up to six English Wikipedia discovery snippets, retrieves up to eight owner-scoped saved research notes, and asks the configured AI provider to synthesize only that supplied material.
+- The response contains a summary, findings, limitations, source links, provider/model traceability and an explicit evidence-boundary notice. Model-returned source indexes are validated against the actual search results.
+- Each run is recorded in `agent_runs`; per-owner research requests are rate-limited.
+- Research dossier saving continues through the existing digest-bound knowledge approval flow. The research endpoint itself does not save knowledge or contact external parties.
+
+### Explicit limitations and activation requirements
+
+- The source discovery adapter is English Wikipedia only. This is not general web search, peer-reviewed literature search or a substitute for primary/official sources.
+- Both specialists require a configured AI provider. Hosted providers remain blocked until `AI_ALLOW_EXTERNAL_PROVIDERS=true`; no provider key is bundled or exposed by the application.
+- No local LLM, Paperclip service, background worker, external messaging, shell executor, GitHub write or production deployment capability is added.
+- CI must pass on this branch. The changes are not deployed to the VPS by this branch; the existing deploy job only targets the exact `integration/bikash-personal-ai-os` branch.
