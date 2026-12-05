@@ -1,8 +1,9 @@
 name: Personal OS CI
 
 on:
+  workflow_dispatch:
   push:
-    branches: [main, "integration/**"]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -23,6 +24,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Agent runtime policy tests
+        run: npm run test:agent-runtime
+      - name: Free-first AI gateway tests
+        run: npm run test:ai-gateway
       - name: Type check
         run: npm run typecheck
       - name: Lint
@@ -67,3 +72,68 @@ jobs:
         env:
           PGPASSWORD: personal_os_test
         run: psql -h 127.0.0.1 -U personal_os_test -d personal_os_test -v ON_ERROR_STOP=1 -f db/migrations/0003_hardware_stock_ledger.sql
+      - name: Smoke-test project/task activity journal and append-only guard
+        env:
+          PGPASSWORD: personal_os_test
+        run: psql -h 127.0.0.1 -U personal_os_test -d personal_os_test -v ON_ERROR_STOP=1 -f db/tests/activity_journal_smoke.sql
+
+  deploy-preview:
+    name: Deploy Personal AI OS preview
+    needs: [validate, database-migrations]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: personal-os-preview-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Validate deployment secrets
+        env:
+          VPS_DEPLOY_HOST: ${{ secrets.VPS_DEPLOY_HOST }}
+          VPS_DEPLOY_USER: ${{ secrets.VPS_DEPLOY_USER }}
+          VPS_DEPLOY_KEY_B64: ${{ secrets.VPS_DEPLOY_KEY_B64 }}
+          VPS_DEPLOY_KNOWN_HOSTS: ${{ secrets.VPS_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          for name in VPS_DEPLOY_HOST VPS_DEPLOY_USER VPS_DEPLOY_KEY_B64 VPS_DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+      - name: Start restricted SSH agent
+        env:
+          VPS_DEPLOY_KEY_B64: ${{ secrets.VPS_DEPLOY_KEY_B64 }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s' "$VPS_DEPLOY_KEY_B64" | base64 --decode > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          eval "$(ssh-agent -s)"
+          {
+            echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK"
+            echo "SSH_AGENT_PID=$SSH_AGENT_PID"
+          } >> "$GITHUB_ENV"
+          ssh-add ~/.ssh/deploy_key
+          rm -f ~/.ssh/deploy_key
+      - name: Configure pinned VPS host key
+        env:
+          VPS_DEPLOY_KNOWN_HOSTS: ${{ secrets.VPS_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Deploy CI-tested commit to isolated preview
+        env:
+          VPS_DEPLOY_HOST: ${{ secrets.VPS_DEPLOY_HOST }}
+          VPS_DEPLOY_USER: ${{ secrets.VPS_DEPLOY_USER }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          ssh \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ConnectTimeout=15 \
+            "$VPS_DEPLOY_USER@$VPS_DEPLOY_HOST" "$GITHUB_SHA"
