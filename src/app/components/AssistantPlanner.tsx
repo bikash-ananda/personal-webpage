@@ -13,7 +13,7 @@ export default function AssistantPlanner({ readOnlyPreview = false }: { readOnly
    const r=await fetch("/api/agents/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brief,agentKey})});
    const data=await r.json();if(!r.ok)throw new Error(data.error||"Planning failed.");
    setTasks(data.tasks||[]);setRunId(typeof data.runId==="string"?data.runId:null);
-   setNotice("Plan created by "+data.agent+". Review and approve it within 30 minutes.");
+   setNotice("Plan created by "+data.agent+". Reviewed "+(data.context?.projectsReviewed ?? 0)+" projects and "+(data.context?.unfinishedTasksReviewed ?? 0)+" unfinished tasks. Review and approve within 30 minutes.");
   }catch(e){setError(e instanceof Error?e.message:"Planning failed.");}
   finally{setLoading(false);}
  }
