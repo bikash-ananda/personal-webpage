@@ -30,6 +30,15 @@ const runtime = await loadTypeScript("src/lib/agents/runtime.ts", {
 });
 
 const findTool = (key) => runtime.toolRegistry.find((tool) => tool.key === key);
+
+assert.equal(agents.getAgent("chief_of_staff").name, "AI Project Manager", "the first active specialist must be presented as the AI Project Manager");
+assert.ok(agents.getAgent("chief_of_staff").tools.includes("project_read"), "the Project Manager must be allowed to read the owner's projects");
+assert.ok(agents.getAgent("chief_of_staff").tools.includes("task_read"), "the Project Manager must be allowed to read the owner's tasks");
+assert.ok(agents.getAgent("chief_of_staff").tools.includes("task_propose"), "the Project Manager must be allowed to propose tasks");
+assert.equal(agents.getAgent("research").name, "AI Research Agent", "the second active specialist must be presented as the AI Research Agent");
+assert.ok(agents.getAgent("research").tools.includes("encyclopedia_search"), "the Research Agent must be allowed to discover initial sources");
+assert.ok(agents.getAgent("research").tools.includes("knowledge_read"), "the Research Agent must be allowed to retrieve owner research notes");
+assert.ok(agents.getAgent("research").tools.includes("knowledge_write"), "the Research Agent may request approval-bound knowledge saves");
 const setReady = (key, ready) => {
   const tool = findTool(key);
   tool.enabled = ready;
