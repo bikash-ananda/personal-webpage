@@ -11,6 +11,7 @@ import AgentToolConsole from "@/app/components/AgentToolConsole";
 import KnowledgeWorkbench from "@/app/components/KnowledgeWorkbench";
 import CommunicationsWorkbench from "@/app/components/CommunicationsWorkbench";
 import { getOwnerContext } from "@/lib/server/owner";
+import WorkspaceNavigation from "@/app/components/WorkspaceNavigation";
 const sections: Record<string, { title: string; eyebrow: string; description: string; icon: typeof Activity; capabilities: string[] }> = {
  assistant:{title:"AI assistant",eyebrow:"INTELLIGENCE / CONVERSATION",description:"A coordinated workspace to plan, reason and work with your private AI team. The model gateway and execution runtime are being built separately; no pretend agent actions are shown here.",icon:MessageSquare,capabilities:["Context-aware conversations","Plan-first task execution","Hosted and local model routing","Traceable runs and cancellation"]},
  agents:{title:"Specialist agents",eyebrow:"INTELLIGENCE / TEAM",description:"The AI Project Manager plans from your live project and task records; the AI Research Agent discovers sources and synthesizes bounded evidence. Other specialist roles are staged for later activation.",icon:Bot,capabilities:["Chief of Staff / Personal Orchestrator","Project & Engineering · Research & Learning","Communications · Business Operations","Computer & Infrastructure Operations","Knowledge & Memory · Voice Companion","Agriculture & IoT · Finance & Administration"]},
@@ -31,9 +32,8 @@ export default async function WorkspaceSection({params}:{params:Promise<{section
  const {section}=await params; const item=sections[section]; if(!item) notFound(); const Icon=item.icon;
  const owner=await getOwnerContext();
  const readOnlyPreview=!owner.ok;
- return <main className="main" style={{marginLeft:0,minHeight:"100vh"}}>
+ return <div className="shell"><WorkspaceNavigation activeHref={`/workspace/${section}`}/><main className="main">
   <header className="topbar"><Link href="/workspace" className="crumb"><ArrowLeft size={13} style={{display:"inline",verticalAlign:"middle",marginRight:8}}/>BACK TO COMMAND CENTRE</Link><div className="top-actions"><span className="mono" style={{fontSize:10}}>OWNER WORKSPACE</span></div></header>
-  <nav className="module-nav" aria-label="Workspace modules"><Link href="/workspace/projects">Projects</Link><Link href="/workspace/tasks">Tasks</Link><Link href="/workspace/assistant">AI assistant</Link><Link href="/workspace/agents">Agents</Link><Link href="/workspace/hardware">Hardware</Link><Link href="/workspace/research">Research</Link><Link href="/workspace/knowledge">Knowledge</Link><Link href="/workspace/automations">Automations</Link><Link href="/workspace/integrations">Integrations</Link></nav>
   <div className="content" style={{maxWidth:1100}}><div className="eyebrow">{item.eyebrow}</div>
    <div style={{display:"flex",alignItems:"center",gap:15,marginTop:15}}><span className="stat-icon" style={{width:44,height:44}}><Icon size={21}/></span><h1 style={{font:"700 30px Manrope",letterSpacing:"-.04em",margin:0}}>{item.title}</h1></div>
    <p className="muted" style={{fontSize:13,lineHeight:1.8,maxWidth:760,marginTop:15}}>{item.description}</p>
@@ -41,5 +41,5 @@ export default async function WorkspaceSection({params}:{params:Promise<{section
     <div className="panel" style={{marginTop:14,maxWidth:760,background:"rgba(244,200,121,.045)",borderColor:"rgba(244,200,121,.18)"}}><div style={{display:"flex",gap:11,alignItems:"flex-start"}}><Sparkles size={17} color="#f4c879"/><div><div className="panel-title">Runtime not connected yet</div><p className="panel-sub" style={{lineHeight:1.7}}>This module is a defined capability, not an active agent or automation. The next implementation phase adds the model gateway, tool registry, run history and approval enforcement before agents can perform real actions.</p></div></div></div></>}
    <div style={{marginTop:22}}><Link href="/workspace" className="text-link">← COMMAND CENTRE <ArrowUpRight size={11} style={{display:"inline"}}/></Link></div>
   </div>
- </main>;
+ </main></div>;
 }
