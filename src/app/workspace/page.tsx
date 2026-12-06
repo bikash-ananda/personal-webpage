@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { Activity, ArrowUpRight, Bot, BookOpen, CheckCircle2, Clock3, Cpu, FolderKanban, Leaf, ListTodo, MessageSquare, Plus, Search, ShieldCheck, Sparkles, Target, Workflow } from "lucide-react";
+import { Activity, ArrowUpRight, Bot, BookOpen, CheckCircle2, Cpu, FolderKanban, Leaf, ListTodo, MessageSquare, Plus, ShieldCheck, Sparkles, Target } from "lucide-react";
+import WorkspaceNavigation from "@/app/components/WorkspaceNavigation";
 
 import { pool } from "@/lib/auth";
 import { getOwnerContext } from "@/lib/server/owner";
 
 type ProjectRow={id:string;name:string;summary:string;status:string;priority:string};
 type TaskRow={id:string;title:string;status:string;priority:string;due_at:string|null;project_name:string|null};
-const navGroups=[{label:"OVERVIEW",items:[["Command centre",Activity,"/workspace"],["AI assistant",MessageSquare,"/workspace/assistant"],["Agents",Bot,"/workspace/agents"]]},{label:"WORK",items:[["Projects",FolderKanban,"/workspace/projects"],["Tasks",CheckCircle2,"/workspace/tasks"],["Electronics & hardware",Cpu,"/workspace/hardware"],["Research",BookOpen,"/workspace/research"],["Knowledge",Sparkles,"/workspace/knowledge"]]},{label:"OPERATIONS",items:[["Automations",Workflow,"/workspace/automations"],["Approvals",ShieldCheck,"/workspace/approvals"],["Activity log",Clock3,"/workspace/activity"],["Integrations",Cpu,"/workspace/integrations"]]}] as const;
-const specialists=["Chief of Staff","Project & Engineering","Research & Learning","Communications","Business Operations","Computer & Infrastructure","Knowledge & Memory","Voice Companion","Agriculture & IoT","Finance & Administration"];
 export const dynamic="force-dynamic";
 export default async function WorkspacePage(){
  let projects:ProjectRow[]=[]; let tasks:TaskRow[]=[]; let counts={projects:0,tasks:0,active:0,done:0}; let storageReady=false;
@@ -25,11 +24,7 @@ export default async function WorkspacePage(){
  }
  const greeting=new Intl.DateTimeFormat("en-US",{weekday:"long",month:"short",day:"numeric",timeZone:"Asia/Kathmandu"}).format(new Date()).toUpperCase();
  return <div className="shell">
-  <aside className="sidebar">
-   <Link href="/" className="brand"><span className="brand-mark">BB</span><span><span className="brand-name">BIKASH OS</span><span className="brand-sub" style={{display:"block"}}>PERSONAL OPERATING SYSTEM</span></span></Link>
-   {navGroups.map(g=><div key={g.label}><div className="nav-label">{g.label}</div>{g.items.map(([label,Icon,href])=><Link key={label} href={href} className={"nav-link "+(label==="Command centre"?"active":"")}><Icon size={15}/>{label}</Link>)}</div>)}
-   <div className="sidebar-bottom"><div className="nav-label">SYSTEM</div><Link className="nav-link" href="/workspace/settings"><Cpu size={15}/>Settings</Link><Link className="nav-link" href="/login"><ShieldCheck size={15}/>Owner sign-in</Link><div className="profile-chip"><div className="avatar">BB</div><div><div className="profile-name">Bikash Bhattarai</div><div className="profile-role">Owner workspace</div></div></div></div>
-  </aside>
+  <WorkspaceNavigation activeHref="/workspace"/>\n
   <main className="main">
    <header className="topbar"><Link href="/" className="crumb"><span aria-hidden="true">←</span> BACK TO PUBLIC SITE <span style={{color:"#4f6079"}}>/</span> COMMAND CENTRE</Link><div className="top-actions"><span><span className="status-dot"/>{storageReady?"LIVE WORKSPACE DATA":isPublicPreview?"PUBLIC PREVIEW · OWNER DATA LOCKED":"DATABASE SETUP REQUIRED"}</span><Link className="icon-button" href="/workspace/assistant"><Search size={14}/></Link></div></header>
    <div className="content">
@@ -51,8 +46,10 @@ export default async function WorkspacePage(){
       </section>
      </div>
      <div style={{display:"grid",gap:15,alignContent:"start"}}>
-      <section className="panel"><div className="panel-head"><div><div className="panel-title">Specialist agent team</div><div className="panel-sub">10 defined roles · execution runtime not yet active</div></div><Link href="/workspace/agents" className="text-link">TEAM <ArrowUpRight size={11} style={{display:"inline"}}/></Link></div>
-       {specialists.map((name,i)=><div className="agent-row" key={name}><span className="agent-icon"><Bot size={15}/></span><div><div className="agent-name">{name}</div><div className="agent-desc">{i===0?"Coordinates planning and delegates work":"Dedicated domain specialist"}</div></div><span className="agent-state" style={{color:"#f4c879"}}>DESIGNED</span></div>)}
+      <section className="panel"><div className="panel-head"><div><div className="panel-title">AI specialist team</div><div className="panel-sub">Planning is available for selected roles; other specialists are staged</div></div><Link href="/workspace/agents" className="text-link">OPEN AGENT CENTRE <ArrowUpRight size={11} style={{display:"inline"}}/></Link></div>
+       <div className="agent-row"><span className="agent-icon"><Bot size={15}/></span><div><div className="agent-name">AI Project Manager</div><div className="agent-desc">Project and task context · plan-first · owner approval required</div></div><span className="agent-state">PLANNING</span></div>
+       <div className="agent-row"><span className="agent-icon"><BookOpen size={15}/></span><div><div className="agent-name">AI Research Agent</div><div className="agent-desc">Source-backed research and evidence synthesis</div></div><span className="agent-state">AVAILABLE</span></div>
+       <div className="agent-row"><span className="agent-icon"><Cpu size={15}/></span><div><div className="agent-name">Other specialist roles</div><div className="agent-desc">Engineering, infrastructure, IoT and operations adapters are staged</div></div><span className="agent-state" style={{color:"#f4c879"}}>STAGED</span></div>
       </section>
       <section className="panel"><div className="panel-head"><div><div className="panel-title">Quick actions</div><div className="panel-sub">Start with a real record</div></div></div><div className="quick-grid" style={{gridTemplateColumns:"repeat(2,1fr)"}}><Link className="quick-action" href="/workspace/projects"><FolderKanban size={16}/><strong>New project</strong>Portfolio record</Link><Link className="quick-action" href="/workspace/tasks"><Plus size={16}/><strong>New task</strong>Capture work</Link><Link className="quick-action" href="/workspace/assistant"><MessageSquare size={16}/><strong>AI planning</strong>Plan-first workflow</Link><Link className="quick-action" href="/workspace/research"><BookOpen size={16}/><strong>Research</strong>Evidence and learning</Link></div></section>
       <section className="panel"><div className="panel-head"><div><div className="panel-title">Work categories</div><div className="panel-sub">The domains your OS should organise</div></div></div>{[["Software & web platforms",Cpu],["Electronics & embedded systems",Cpu],["Robotics & physical AI",Bot],["Agriculture & greenhouse IoT",Leaf],["Business & operations",Activity]].map(([name,Icon])=>{const I=Icon as typeof Cpu;return <div className="agent-row" key={name as string}><span className="agent-icon"><I size={14}/></span><div className="agent-name">{name as string}</div></div>})}</section>
@@ -60,7 +57,7 @@ export default async function WorkspacePage(){
     </div>
     <div className="footer-note">BIKASH PERSONAL OS · PUBLIC INTERFACE PREVIEW · PRIVATE DATA REMAINS OWNER-ONLY</div>
    </div>
-   <nav className="mobile-bottom-nav" aria-label="Primary mobile navigation"><Link className="active" href="/workspace"><Activity/><span>Home</span></Link><Link href="/workspace/projects"><FolderKanban/><span>Projects</span></Link><Link href="/workspace/tasks"><ListTodo/><span>Tasks</span></Link><Link href="/workspace/assistant"><MessageSquare/><span>AI assistant</span></Link><Link href="/workspace/research"><Search/><span>Research</span></Link></nav>
+
   </main>
  </div>;
 }
