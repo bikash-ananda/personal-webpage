@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./design-tokens.css";
+import "./typography.css";
 import PWARegister from "./components/PWARegister";
 import InstallApp from "./components/InstallApp";
 import { ThemeProvider, ThemeToggle } from "./components/ThemeProvider";
