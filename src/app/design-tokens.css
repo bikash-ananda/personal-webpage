@@ -77,3 +77,23 @@
 :root:has(.portfolio) .theme-toggle { display:none; }
 @media(max-width:760px) { .theme-toggle { top:calc(8px + env(safe-area-inset-top,0px)); right:10px; min-height:40px; } .shell .topbar { padding-right:100px; } }
 @media(prefers-reduced-motion:reduce) { .theme-toggle { transition:none; } }
+
+/* Reusable UI primitives for new and migrated workspace screens. */
+.ui-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:48px; padding:0 17px; border:1px solid transparent; border-radius:var(--radius-control); font:600 14px/1.2 'DM Sans',sans-serif; cursor:pointer; transition:background .18s,border-color .18s,transform .18s,opacity .18s; }
+.ui-button:disabled { opacity:.55; cursor:not-allowed; }
+.ui-button:not(:disabled):active { transform:translateY(1px); }
+.ui-button--primary { color:#102116; background:var(--mint); }
+.ui-button--secondary { color:var(--text); background:var(--surface-raised); border-color:var(--line); }
+.ui-button--ghost { color:var(--muted); background:transparent; border-color:var(--line); }
+.ui-button--danger { color:#fff; background:#b43b48; }
+.ui-button--sm { min-height:40px; padding:0 13px; font-size:13px; }
+.ui-button--lg { min-height:52px; padding:0 21px; font-size:15px; }
+.ui-card { min-width:0; padding:20px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+.ui-field { display:grid; gap:8px; min-width:0; }
+.ui-field__label { color:var(--text); font-size:13px; font-weight:600; }
+.ui-input { width:100%; min-height:48px; padding:0 13px; color:var(--text); background:var(--surface-input); border:1px solid var(--line); border-radius:var(--radius-control); font:14px 'DM Sans',sans-serif; }
+.ui-input::placeholder { color:var(--soft); }
+.ui-input--error { border-color:var(--rose); }
+.ui-field__hint,.ui-field__error { margin:0; font-size:12px; line-height:1.5; }
+.ui-field__hint { color:var(--muted); }
+.ui-field__error { color:var(--rose); }
