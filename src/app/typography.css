@@ -23,11 +23,11 @@
 .shell .quick-action { min-height:92px; font-size:13px; }
 .shell .quick-action strong { font-size:13px; }
 .shell .footer-note { font-size:12px; }
-.shell .topbar { padding-right:112px; }
+.shell .topbar,.main .topbar { padding-right:112px; }
 @media (max-width:760px) {
   .shell .welcome h1 { font-size:28px; }
   .shell .welcome p { font-size:14px; }
   .shell .panel-title { font-size:16px; }
   .shell .task-name,.shell .agent-name { font-size:14px; }
-  .shell .topbar { padding-right:104px; }
+  .shell .topbar,.main .topbar { padding-right:104px; }
 }
