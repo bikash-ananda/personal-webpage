@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ArrowUpRight, Bot, BookOpen, CheckCircle2, Cpu, FolderKanban, Leaf, ListTodo, MessageSquare, Plus, ShieldCheck, Sparkles, Target } from "lucide-react";
+import { Activity, ArrowUpRight, Bot, BookOpen, CheckCircle2, Cpu, FolderKanban, Leaf, ListTodo, MessageSquare, Plus, Search, ShieldCheck, Sparkles, Target } from "lucide-react";
 import WorkspaceNavigation from "@/app/components/WorkspaceNavigation";
 
 import { pool } from "@/lib/auth";
