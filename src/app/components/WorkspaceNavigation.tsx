@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   Activity, BookOpen, Bot, CheckCircle2, Clock3, Cpu, FolderKanban,
-  Leaf, ListTodo, MessageSquare, Settings2, ShieldCheck, Sparkles, Workflow,
+  ListTodo, MessageSquare, Settings2, ShieldCheck, Sparkles, Workflow,
 } from "lucide-react";
 
 const groups = [
