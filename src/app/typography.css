@@ -1,0 +1,33 @@
+/* Workspace typography scale. Kept separate from the public portfolio. */
+.shell { font-size:16px; }
+.shell .eyebrow { font-size:12px; line-height:1.5; }
+.shell .welcome h1 { font-size:clamp(28px,3.2vw,36px); line-height:1.16; }
+.shell .welcome p { font-size:15px; line-height:1.65; }
+.shell .panel-title { font-size:16px; line-height:1.4; }
+.shell .panel-sub { font-size:13px; line-height:1.6; }
+.shell .stat-head { font-size:13px; }
+.shell .stat-value { font-size:clamp(25px,2.2vw,30px); }
+.shell .stat-foot,
+.shell .task-meta,
+.shell .agent-desc,
+.shell .activity-time,
+.shell .text-link,
+.shell .priority,
+.shell .date-chip,
+.shell .nav-label,
+.shell .profile-role { font-size:12px; line-height:1.5; }
+.shell .task-name,
+.shell .agent-name { font-size:14px; line-height:1.5; }
+.shell .nav-link { min-height:46px; font-size:13px; }
+.shell .module-nav a { min-height:44px; font-size:13px; }
+.shell .quick-action { min-height:92px; font-size:13px; }
+.shell .quick-action strong { font-size:13px; }
+.shell .footer-note { font-size:12px; }
+.shell .topbar,.main .topbar { padding-right:112px; }
+@media (max-width:760px) {
+  .shell .welcome h1 { font-size:28px; }
+  .shell .welcome p { font-size:14px; }
+  .shell .panel-title { font-size:16px; }
+  .shell .task-name,.shell .agent-name { font-size:14px; }
+  .shell .topbar,.main .topbar { padding-right:104px; }
+}

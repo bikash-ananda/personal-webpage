@@ -1,0 +1,99 @@
+/* Personal OS design tokens — scoped to workspace and owner sign-in surfaces. */
+:root {
+  color-scheme: dark;
+  --bg: #080f1b; --panel: #101d2c; --panel2: #14263a;
+  --line: rgba(177,203,225,.14); --text: #f2f7f8; --muted: #a0b4c2; --soft: #71899b;
+  --mint: #b8f27b; --blue: #8ed9e8; --amber: #f3c77a; --rose: #ff9d9d;
+  --surface-raised: #14263a; --surface-input: #091625;
+  --shadow-card: 0 12px 36px rgba(0,0,0,.12); --focus-ring: rgba(184,242,123,.55);
+  --radius-card: 15px; --radius-control: 11px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f6fa; --panel: #fff; --panel2: #edf2f8;
+  --line: rgba(35,55,78,.14); --text: #172638; --muted: #53677d; --soft: #718399;
+  --mint: #267b52; --blue: #246a9a; --amber: #98600c; --rose: #b43b48;
+  --surface-raised: #f7f9fc; --surface-input: #fff;
+  --shadow-card: 0 10px 28px rgba(28,48,72,.07); --focus-ring: rgba(38,123,82,.38);
+}
+/* Light theme applies to workspace/sign-in only; public portfolio retains its own palette. */
+:root[data-theme="light"] body,
+:root[data-theme="light"] .shell,
+:root[data-theme="light"] .login-page { background: var(--bg); color: var(--text); }
+:root[data-theme="light"] .sidebar,
+:root[data-theme="light"] .topbar,
+:root[data-theme="light"] .mobile-bottom-nav { background: rgba(255,255,255,.96); border-color: var(--line); }
+:root[data-theme="light"] .brand-name,
+:root[data-theme="light"] .welcome h1,
+:root[data-theme="light"] .panel-title,
+:root[data-theme="light"] .task-name,
+:root[data-theme="light"] .agent-name,
+:root[data-theme="light"] .quick-action strong,
+:root[data-theme="light"] .profile-name { color: var(--text); }
+:root[data-theme="light"] .brand-sub,
+:root[data-theme="light"] .nav-label,
+:root[data-theme="light"] .nav-link,
+:root[data-theme="light"] .crumb,
+:root[data-theme="light"] .top-actions,
+:root[data-theme="light"] .welcome p,
+:root[data-theme="light"] .panel-sub,
+:root[data-theme="light"] .task-meta,
+:root[data-theme="light"] .agent-desc,
+:root[data-theme="light"] .profile-role,
+:root[data-theme="light"] .stat-foot,
+:root[data-theme="light"] .activity-copy { color: var(--muted); }
+:root[data-theme="light"] .nav-link.active { color:#1c6047; background:rgba(38,123,82,.09); border-color:rgba(38,123,82,.18); }
+:root[data-theme="light"] .stat,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .project-card { background:var(--panel); border-color:var(--line); box-shadow:var(--shadow-card); }
+:root[data-theme="light"] .stat-icon,
+:root[data-theme="light"] .agent-icon { color:var(--blue); background:rgba(36,106,154,.09); }
+:root[data-theme="light"] .focus-card { background:linear-gradient(115deg,rgba(38,123,82,.08),rgba(36,106,154,.06)); border-color:rgba(38,123,82,.18); }
+:root[data-theme="light"] .quick-action { color:var(--muted); background:#f8fafc; border-color:var(--line); }
+:root[data-theme="light"] .task-row,
+:root[data-theme="light"] .agent-row,
+:root[data-theme="light"] .activity-line,
+:root[data-theme="light"] .profile-chip { border-color:var(--line); }
+:root[data-theme="light"] .login-card { background:#fff; border-color:var(--line); box-shadow:0 24px 70px rgba(28,48,72,.12); }
+:root[data-theme="light"] .login-form label,
+:root[data-theme="light"] .login-description,
+:root[data-theme="light"] .login-hint { color:var(--muted); }
+:root[data-theme="light"] .login-form input { color:var(--text); background:var(--surface-input); border-color:var(--line); }
+:root[data-theme="light"] .login-foot { border-color:var(--line); color:var(--soft); }
+:root[data-theme="light"] .date-chip { color:#24583e; background:rgba(38,123,82,.06); border-color:rgba(38,123,82,.18); }
+:root[data-theme="light"] .install-banner { background:#fff; border-color:var(--line); box-shadow:0 12px 35px rgba(28,48,72,.16); }
+:root[data-theme="light"] .install-copy strong { color:var(--text); }
+:root[data-theme="light"] .install-copy small { color:var(--muted); }
+
+/* Shared interaction and type primitives. */
+.shell,.login-page { font-size:16px; }
+.shell :where(.panel-sub,.stat-head,.task-name,.agent-name,.welcome p) { line-height:1.55; }
+.shell :where(.nav-link,.module-nav a) { min-height:44px; font-size:13px; }
+.shell :where(.task-meta,.agent-desc,.activity-time,.stat-foot,.panel-sub,.text-link) { font-size:12px; }
+.shell :where(button,a,[role="button"],input,select,textarea) { touch-action:manipulation; }
+.shell :where(a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible) { outline:2px solid var(--focus-ring); outline-offset:3px; }
+.theme-toggle { position:fixed; z-index:40; top:calc(12px + env(safe-area-inset-top,0px)); right:14px; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:76px; min-height:42px; padding:0 12px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:999px; box-shadow:0 5px 20px rgba(0,0,0,.12); font-size:12px; font-weight:700; cursor:pointer; }
+:root[data-theme="light"] .theme-toggle { color:var(--text); background:#fff; box-shadow:0 5px 18px rgba(28,48,72,.12); }
+:root:has(.portfolio) .theme-toggle { display:none; }
+@media(max-width:760px) { .theme-toggle { top:calc(8px + env(safe-area-inset-top,0px)); right:10px; min-height:40px; } .shell .topbar { padding-right:100px; } }
+@media(prefers-reduced-motion:reduce) { .theme-toggle { transition:none; } }
+
+/* Reusable UI primitives for new and migrated workspace screens. */
+.ui-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:48px; padding:0 17px; border:1px solid transparent; border-radius:var(--radius-control); font:600 14px/1.2 'DM Sans',sans-serif; cursor:pointer; transition:background .18s,border-color .18s,transform .18s,opacity .18s; }
+.ui-button:disabled { opacity:.55; cursor:not-allowed; }
+.ui-button:not(:disabled):active { transform:translateY(1px); }
+.ui-button--primary { color:#102116; background:var(--mint); }
+.ui-button--secondary { color:var(--text); background:var(--surface-raised); border-color:var(--line); }
+.ui-button--ghost { color:var(--muted); background:transparent; border-color:var(--line); }
+.ui-button--danger { color:#fff; background:#b43b48; }
+.ui-button--sm { min-height:40px; padding:0 13px; font-size:13px; }
+.ui-button--lg { min-height:52px; padding:0 21px; font-size:15px; }
+.ui-card { min-width:0; padding:20px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+.ui-field { display:grid; gap:8px; min-width:0; }
+.ui-field__label { color:var(--text); font-size:13px; font-weight:600; }
+.ui-input { width:100%; min-height:48px; padding:0 13px; color:var(--text); background:var(--surface-input); border:1px solid var(--line); border-radius:var(--radius-control); font:14px 'DM Sans',sans-serif; }
+.ui-input::placeholder { color:var(--soft); }
+.ui-input--error { border-color:var(--rose); }
+.ui-field__hint,.ui-field__error { margin:0; font-size:12px; line-height:1.5; }
+.ui-field__hint { color:var(--muted); }
+.ui-field__error { color:var(--rose); }
