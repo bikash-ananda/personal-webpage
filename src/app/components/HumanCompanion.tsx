@@ -112,6 +112,8 @@ export default function HumanCompanion({ readOnlyPreview = false }: { readOnlyPr
 
   function toggleMic() {
     if (state === "listening") { recognitionRef.current?.stop(); setState("idle"); return; }
+    // Let the owner interrupt spoken output and take the floor immediately.
+    if (state === "speaking") window.speechSynthesis?.cancel();
     const w = window as SpeechWindow;
     const Recognition = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Recognition) { setError("Speech recognition is not supported in this browser. You can still type and hear replies."); return; }
@@ -160,7 +162,7 @@ export default function HumanCompanion({ readOnlyPreview = false }: { readOnlyPr
           <button type="submit" aria-label="Send message" disabled={readOnlyPreview || !draft.trim() || state === "thinking"}><Send size={16}/></button>
         </form>
         <div className="companion-controls">
-          <button type="button" onClick={toggleMic} disabled={readOnlyPreview || !listeningSupported} className={state === "listening" ? "selected" : ""}><Mic size={15}/>{state === "listening" ? "Listening" : "Speak"}</button>
+          <button type="button" onClick={toggleMic} disabled={readOnlyPreview || !listeningSupported} className={state === "listening" ? "selected" : ""}><Mic size={15}/>{state === "listening" ? "Listening" : state === "speaking" ? "Interrupt & speak" : "Speak"}</button>
           <button type="button" onClick={() => void toggleCamera()}><Camera size={15}/>{cameraOn ? "Stop camera" : "Camera"}</button>
           <button type="button" onClick={() => { setVoiceOn(value => !value); if (voiceOn) window.speechSynthesis?.cancel(); }}><Volume2 size={15}/>{voiceOn ? "Voice on" : "Voice off"}</button>
         </div>
