@@ -1,47 +1,56 @@
 # Tasks: Personal Life Modules
 
-## Increment 1 — Personal Knowledge MVP
-- [ ] P001 Verify the existing personal_knowledge schema and owner/session helpers.
-- [ ] P002 Implement owner-scoped GET search/list with pagination and filters.
-- [ ] P003 Implement validated owner-scoped POST with project ownership check.
-- [ ] P004 Implement PATCH and soft-delete with metadata-only activity events.
-- [ ] P005 Add API tests for auth, owner isolation, validation, search, CRUD and soft delete.
-- [ ] P006 Build the Knowledge workspace capture, search, list and detail UI.
-- [ ] P007 Verify mobile accessibility and all repository CI checks.
+This is the execution ledger. Priority determines order; tasks are not complete until code and verification evidence exist.
 
-## Increment 2 — Daily Life
-- [ ] P008 Audit existing task/project screens and schema before extending.
-- [ ] P009 Specify reminders, calendar commitments, routines and goals without duplicating task data.
-- [ ] P010 Implement owner-scoped daily planning APIs and timezone-aware reminders.
-- [ ] P011 Add daily briefing and owner-visible notification states.
+## P0 — Release gate for Personal Knowledge MVP
+- [ ] P0-01 Audit the existing schema, owner helper, trusted-origin policy and route contract. Acceptance: documented field-by-field match against migration and auth implementation.
+- [ ] P0-02 Verify GET list/search/pagination/tag/project filtering. Acceptance: tests prove owner scoping, bounded pagination, invalid-filter handling and empty results.
+- [ ] P0-03 Verify POST validation and creation. Acceptance: tests cover missing/invalid title, body limit, tags, content type, sensitivity, URL protocol, invalid project and successful owner-scoped insert.
+- [ ] P0-04 Verify PATCH and soft-delete. Acceptance: tests prove partial updates, owner isolation, missing IDs, soft deletion and activity journal writes.
+- [ ] P0-05 Strengthen database-backed integration tests. Acceptance: disposable PostgreSQL applies migration 0001 and exercises the route against real schema; no production database is used.
+- [ ] P0-06 Complete Knowledge UI. Acceptance: capture, search, edit, archive, source display, loading/empty/error states, keyboard operation and mobile readability.
+- [ ] P0-07 Run full validation. Acceptance: knowledge tests, agent runtime tests, AI gateway tests, typecheck, lint, production build and migration tests all pass.
+- [ ] P0-08 Update this ledger and implementation status with evidence. Acceptance: only verified tasks are checked.
 
-## Increment 3 — Learning Assistant
-- [ ] P012 Specify learning paths, skills, lessons, exercises and progress.
-- [ ] P013 Link learning records to knowledge, projects and tasks.
-- [ ] P014 Add reviewable AI learning plans and progress views.
+## P1 — Daily Life (after P0 release gate)
+- [ ] P1-01 Audit current Projects/Tasks APIs and UI; identify existing capabilities to reuse.
+- [ ] P1-02 Specify reminders, calendar commitments, routines and goals without duplicating tasks.
+- [ ] P1-03 Implement owner-scoped reminders and goals with Asia/Kathmandu timezone handling and explicit per-user timezone support.
+- [ ] P1-04 Add daily agenda/briefing based only on owner-authorized records.
+- [ ] P1-05 Add reminder delivery states and retry/quiet-hour rules; no unsolicited external messaging.
 
-## Increment 4 — Communication
-- [ ] P015 Connect only owner-authorized email/calendar accounts.
-- [ ] P016 Implement read-only retrieval and unsent drafts.
-- [ ] P017 Add exact-payload approval before outbound sends.
+## P2 — Learning Assistant
+- [ ] P2-01 Specify skills, learning paths, lessons, exercises and progress.
+- [ ] P2-02 Link learning records to Knowledge, Projects and Tasks.
+- [ ] P2-03 Generate reviewable AI learning plans and track actual progress.
+- [ ] P2-04 Build mobile learning workspace and progress review.
 
-## Increment 5 — Business & Finance
-- [ ] P018 Specify private business/finance data scopes and retention.
-- [ ] P019 Implement owner-only records, summaries and exports.
-- [ ] P020 Add privacy and agent-retrieval isolation tests.
+## P3 — Communication
+- [ ] P3-01 Audit available connector capabilities and privacy scopes.
+- [ ] P3-02 Connect only accounts explicitly authorized by the owner.
+- [ ] P3-03 Start with read-only inbox/calendar and unsent drafts.
+- [ ] P3-04 Require exact-payload approval before sending or inviting.
 
-## Increment 6 — Home & Device Automation
-- [ ] P021 Specify device identity, pairing, telemetry and safety boundaries.
-- [ ] P022 Implement read-only device registry/telemetry integration.
-- [ ] P023 Keep actuation disabled until device-specific safety tests and confirmation are complete.
+## P4 — Business & Finance
+- [ ] P4-01 Define separate private data scope, retention and export.
+- [ ] P4-02 Implement owner-only business, budget and expense records.
+- [ ] P4-03 Add transparent reports; exclude sensitive finance data from general agent retrieval by default.
+- [ ] P4-04 Require explicit approval for any external financial action.
 
-## Increment 7 — Personal Insights
-- [ ] P024 Define transparent metrics and source-data lineage.
-- [ ] P025 Implement owner-approved progress summaries and review UI.
+## P5 — Home & Device Automation
+- [ ] P5-01 Specify device identity, pairing, telemetry and threat model.
+- [ ] P5-02 Implement read-only device registry and telemetry.
+- [ ] P5-03 Test device-specific safety interlocks and offline/failsafe behavior.
+- [ ] P5-04 Keep actuation disabled until safety tests and explicit confirmation exist.
 
-## Release controls
-- [ ] P026 Run all focused tests, typecheck, lint and production build.
-- [ ] P027 Update architecture, roadmap and implementation status with evidence.
-- [ ] P028 Obtain explicit owner approval before production deployment.
+## P6 — Personal Insights
+- [ ] P6-01 Define metrics and source-data lineage.
+- [ ] P6-02 Implement owner-approved daily/weekly summaries with date ranges and sources.
+- [ ] P6-03 Add goal, learning and project progress insights with uncertainty clearly stated.
 
-A task is complete only when code, tests and verification evidence exist.
+## Cross-cutting release controls
+- [ ] X-01 Preserve one owner identity, one shared PostgreSQL database, one AI gateway and one policy boundary.
+- [ ] X-02 Add security tests for owner isolation and sensitivity-based retrieval.
+- [ ] X-03 Keep mobile-first accessibility and readable typography.
+- [ ] X-04 Keep heavy inference off the shared VPS; add no always-on services without measured need and owner approval.
+- [ ] X-05 Obtain explicit owner approval before production deployment.
