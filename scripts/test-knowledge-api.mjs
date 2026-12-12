@@ -45,7 +45,7 @@ const localRequire = (specifier) => {
   };
   return require(specifier);
 };
-const wrapper = vm.runInThisContext(`(function(exports, require, module) { ${compiled}\\n})`, { filename });
+const wrapper = vm.runInThisContext("(function(exports, require, module) { " + compiled + "\n})", { filename });
 wrapper(moduleObject.exports, localRequire, moduleObject);
 const api = moduleObject.exports;
 const request = (method, body, url = "https://bikashbhattarai.com.np/api/knowledge") =>
