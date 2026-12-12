@@ -122,7 +122,7 @@ export default function HumanCompanion({ readOnlyPreview = false }: { readOnlyPr
       if (transcript) void sendMessage(transcript);
     };
     recognition.onerror = () => { setState("idle"); setError("Microphone recognition stopped. Check browser microphone permission."); };
-    recognition.onend = () => { if (state === "listening") setState("idle"); };
+    recognition.onend = () => { setState(current => current === "listening" ? "idle" : current); };
     recognitionRef.current = recognition;
     try { recognition.start(); setState("listening"); setError(""); }
     catch { setState("idle"); setError("Could not start microphone. Check browser permission."); }
