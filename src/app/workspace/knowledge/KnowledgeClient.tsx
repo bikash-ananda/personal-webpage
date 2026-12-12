@@ -28,7 +28,7 @@ export default function KnowledgeClient() {
     try {
       const response = await fetch("/api/knowledge?q="+encodeURIComponent(q),{cache:"no-store"});
       const data = await response.json();
-      if (response.status===401 || response.status===503) { setSignedOut(true); setItems([]); return; }
+      if (response.status===401) { setSignedOut(true); setItems([]); return; }
       if (!response.ok) throw new Error(data.error || "Could not load knowledge.");
       setSignedOut(false); setItems(data.items || []);
     } catch (e) { setError(e instanceof Error?e.message:"Could not load knowledge."); }
