@@ -9,7 +9,7 @@ function validTimezone(value: string) { try { new Intl.DateTimeFormat("en", { ti
 function validRecurrence(value: unknown): value is { frequency: typeof frequencies[number]; interval: number; weekdays?: number[] } {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
-  if (v.frequency !== "none" || !frequencies.includes(v.frequency as typeof frequencies[number]) || !Number.isInteger(v.interval) || Number(v.interval) < 1 || Number(v.interval) > 365) return false;
+  if (!frequencies.includes(v.frequency as typeof frequencies[number]) || !Number.isInteger(v.interval) || Number(v.interval) < 1 || Number(v.interval) > 365) return false;
   if (v.frequency === "weekly" && v.weekdays !== undefined && (!Array.isArray(v.weekdays) || v.weekdays.length > 7 || v.weekdays.some(d => !Number.isInteger(d) || Number(d) < 1 || Number(d) > 7))) return false;
   return Object.keys(v).every(k => ["frequency","interval","weekdays"].includes(k));
 }
