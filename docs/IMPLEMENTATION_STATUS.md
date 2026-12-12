@@ -1,6 +1,38 @@
+# Current status update — 2026-12-12
+
+This update supersedes conflicting historical branch/hosting notes below. Earlier milestone entries remain as historical records.
+
+## Current owner-approved delivery setup
+
+- Active branch: `main`.
+- Intended hosting: Contabo VPS, canonical apex domain `bikashbhattarai.com.np`; Vercel is not the production target.
+- Keep the VPS lightweight and preserve all unrelated projects and shared host configuration.
+- Follow `AGENTS.md`, `.specify/memory/constitution.md` and the Spec Kit templates for meaningful work.
+
+## Spec Kit adoption
+
+- [x] Repository-wide coding-agent instructions added.
+- [x] Project constitution added.
+- [x] Reusable spec, plan and task templates added.
+- [x] Human Companion baseline specification, plan and tasks added.
+- [x] Unified AI Brain and Agent Orchestration specification, plan and tasks added.
+- [x] Multimodal Human Companion and Robot Client specification, plan and tasks added.
+- [x] Specification index added.
+- [x] README, roadmap and architecture current-decision sections aligned with owner intent.
+- [ ] Verify the latest GitHub Actions run for the final documentation commit.
+- [ ] Verify the intended VPS preview deployment target and connectivity separately; do not treat CI success as deployment success.
+
+## Product implementation truth
+
+- The current Human Companion browser slice supports text, browser speech APIs and optional local-only camera preview. It does not yet understand camera frames, recognize faces, track gaze or provide true full-duplex voice.
+- Agent role definitions and planning/policy foundations exist; this does not mean every specialist agent has real tool execution enabled.
+- Unified cross-client memory, durable orchestration, secure robot pairing and physical robot control are target capabilities described in specifications, not claims of completed implementation.
+
+---
+
 # Implementation status
 
-Last updated: 2026-11-18
+Last updated: 2026-12-12
 
 ## Public preview mode (temporary review phase)
 
@@ -14,7 +46,7 @@ Last updated: 2026-11-18
 ## Release 0 — repository and mobile foundation
 
 - [x] Architecture, security boundaries and delivery roadmap documented.
-- [x] Work isolated on `integration/bikash-personal-ai-os`; `main` remains untouched.
+- [x] Development now proceeds directly on `main` by explicit owner decision; avoid unnecessary branches.
 - [x] Next.js App Router foundation and public profile landing-page shell.
 - [x] Responsive mobile-first design and bottom navigation.
 - [x] PWA manifest, service worker, offline fallback and install prompt scaffold.
@@ -77,7 +109,7 @@ Last updated: 2026-11-18
 
 The login code is present but is not operational until a dedicated PostgreSQL database, Better Auth schema, SMTP sender and end-to-end tests are configured. Project/task APIs and AI planning depend on migration `0001_personal_os_core.sql`; hardware inventory and BOM depend on `0002_hardware_inventory_bom.sql`, and stock movement audit depends on `0003_hardware_stock_ledger.sql`. AI planning additionally requires a configured hosted or local OpenAI-compatible model endpoint. The ten agents are defined and the planner is model-backed. Approved task plans are saved atomically and audited; specialist tool execution is not yet enabled. PWA installation/offline behavior has not been validated on a physical Android device.
 
-No VPS deployment, DNS, shared Caddy, firewall or unrelated project has been changed. Production deployment remains blocked until the latest branch CI passes, database migration and backup/restore are tested, authentication and API security tests pass, and the owner explicitly approves deployment.
+Do not infer production deployment from source commits or CI. Verify the exact VPS target, backup/restore, authentication/API security and owner approval before any production cutover. Preserve DNS, shared Caddy, firewall and unrelated projects.
 
 ### Free-first AI gateway
 
