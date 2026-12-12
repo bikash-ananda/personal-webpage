@@ -28,6 +28,8 @@ jobs:
         run: npm run test:agent-runtime
       - name: Free-first AI gateway tests
         run: npm run test:ai-gateway
+      - name: Personal Knowledge API tests
+        run: npm run test:knowledge-api
       - name: Type check
         run: npm run typecheck
       - name: Lint
