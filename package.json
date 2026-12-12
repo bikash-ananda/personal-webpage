@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:agent-runtime": "node scripts/test-agent-runtime.mjs",
-    "test:ai-gateway": "node scripts/test-ai-gateway.mjs"
+    "test:ai-gateway": "node scripts/test-ai-gateway.mjs",
+    "test:knowledge-api": "node scripts/test-knowledge-api.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
