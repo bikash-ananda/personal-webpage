@@ -79,11 +79,20 @@ export async function GET(request: Request) {
   const q = (url.searchParams.get("q") || "").trim();
   const tag = (url.searchParams.get("tag") || "").trim().toLowerCase();
   const projectId = (url.searchParams.get("projectId") || "").trim();
-  const limit = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get("limit") || "30", 10) || 30));
-  const offset = Math.min(10000, Math.max(0, Number.parseInt(url.searchParams.get("offset") || "0", 10) || 0));
-  if (q.length > 200 || tag.length > 40 || (projectId && !/^[0-9a-f-]{36}$/i.test(projectId))) {
+  const rawLimit = url.searchParams.get("limit");
+  const rawOffset = url.searchParams.get("offset");
+  const validInteger = (value: string | null) => value === null || /^\\d+$/.test(value);
+  if (q.length > 200 || tag.length > 40 || (projectId && !/^[0-9a-f-]{36}$/i.test(projectId))
+      || !validInteger(rawLimit) || !validInteger(rawOffset)) {
     return NextResponse.json({ error: "Search filters are invalid or too long." }, { status: 400, headers: noStore });
   }
+  const requestedLimit = rawLimit === null ? 30 : Number(rawLimit);
+  const requestedOffset = rawOffset === null ? 0 : Number(rawOffset);
+  if (!Number.isSafeInteger(requestedLimit) || !Number.isSafeInteger(requestedOffset)) {
+    return NextResponse.json({ error: "Pagination values must be safe integers." }, { status: 400, headers: noStore });
+  }
+  const limit = Math.min(100, Math.max(1, requestedLimit));
+  const offset = Math.min(10000, Math.max(0, requestedOffset));
   try {
     const result = await pool.query(
       `SELECT id, project_id, title, body, content_type, source_uri, sensitivity, provenance, tags, created_at, updated_at
