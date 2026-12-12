@@ -28,9 +28,9 @@ const localRequire = (specifier) => {
 const wrapper = vm.runInThisContext("(function(exports, require, module) { " + compiled + "\n})", { filename });
 wrapper(moduleObject.exports, localRequire, moduleObject);
 const api = moduleObject.exports;
-const request = (method, body, query = "") => new Request(
+const request = (method, body, query = "", origin = "https://bikashbhattarai.com.np") => new Request(
   "https://bikashbhattarai.com.np/api/knowledge" + query,
-  { method, headers: { "content-type": "application/json", origin: "https://bikashbhattarai.com.np" }, body: body === undefined ? undefined : JSON.stringify(body) }
+  { method, headers: { "content-type": "application/json", origin }, body: body === undefined ? undefined : JSON.stringify(body) }
 );
 
 try {
@@ -39,9 +39,25 @@ try {
   assert.equal((await api.GET(request("GET"))).status, 401);
 
   owner = { ok: true, ownerId: "owner-a" };
+  const projectA = (await pool.query(
+    "INSERT INTO personal_projects(owner_id,name) VALUES($1,$2) RETURNING id", ["owner-a","Robotics"]
+  )).rows[0].id;
+  const projectB = (await pool.query(
+    "INSERT INTO personal_projects(owner_id,name) VALUES($1,$2) RETURNING id", ["owner-b","Private project"]
+  )).rows[0].id;
+
+  assert.equal((await api.POST(request("POST", { title: "   ", body: "" }))).status, 400, "blank title rejected");
+  assert.equal((await api.POST(request("POST", {
+    title: "Bad URL", body: "", contentType: "url", sensitivity: "normal", sourceUri: "javascript:alert(1)"
+  }))).status, 400, "unsafe URL protocol rejected");
+  assert.equal((await api.POST(request("POST", {
+    title: "Foreign project", body: "", contentType: "note", sensitivity: "normal", projectId: projectB
+  }))).status, 404, "cross-owner project association rejected");
+  assert.equal((await api.POST(request("POST", { title: "No origin", body: "" }, "", "https://attacker.example"))).status, 403, "untrusted mutation origin rejected");
+
   const created = await api.POST(request("POST", {
     title: "Robotics learning notes", body: "ESP32 motor control research",
-    contentType: "note", sensitivity: "private", tags: ["robotics","learning"]
+    contentType: "note", sensitivity: "private", tags: ["robotics","learning"], projectId: projectA
   }));
   assert.equal(created.status, 201, JSON.stringify(created.body));
   const id = created.body.item.id;
@@ -51,6 +67,13 @@ try {
   assert.equal(listed.status, 200);
   assert.equal(listed.body.items.length, 1);
   assert.equal(listed.body.items[0].id, id);
+  assert.equal((await api.GET(request("GET", undefined, "?projectId="+projectA))).body.items.length, 1, "project filter returns matching record");
+  assert.equal((await api.GET(request("GET", undefined, "?projectId="+projectB))).body.items.length, 0, "foreign project filter cannot expose records");
+  const bounded = await api.GET(request("GET", undefined, "?limit=1000&offset=0"));
+  assert.equal(bounded.body.limit, 100, "page size is capped");
+  assert.equal((await api.GET(request("GET", undefined, "?limit=2x"))).status, 400, "malformed pagination is rejected");
+  assert.equal((await api.GET(request("GET", undefined, "?offset=999999999999999999999"))).status, 400, "unsafe pagination integer is rejected");
+  assert.equal((await api.GET(request("GET", undefined, "?projectId=not-a-uuid"))).status, 400, "invalid project filter is rejected");
 
   owner = { ok: true, ownerId: "owner-b" };
   assert.equal((await api.GET(request("GET"))).body.items.length, 0, "another owner must not read this item");
