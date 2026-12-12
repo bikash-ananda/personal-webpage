@@ -46,7 +46,7 @@ BEGIN
 
   BEGIN
     INSERT INTO routine_occurrences(routine_id,owner_id,local_date,status)
-    VALUES (routine_a,'daily-owner-b','2026-12-12','completed');
+    VALUES (routine_a,'daily-owner-b','2026-12-13','completed');
     RAISE EXCEPTION 'cross-owner routine occurrence unexpectedly succeeded';
   EXCEPTION WHEN foreign_key_violation THEN NULL;
   END;
