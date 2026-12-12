@@ -41,7 +41,7 @@ function parseInput(value: unknown, partial = false): { data?: Partial<Knowledge
     data.sensitivity = value.sensitivity as KnowledgeInput["sensitivity"];
   }
   if (!partial || Object.hasOwn(value, "sourceUri")) {
-    const sourceUri = value.sourceUri === null || value.sourceUri === "" ? null : value.sourceUri;
+    const sourceUri = (!partial && !Object.hasOwn(value, "sourceUri")) || value.sourceUri === null || value.sourceUri === "" ? null : value.sourceUri;
     if (sourceUri !== null) {
       if (typeof sourceUri !== "string" || sourceUri.length > 2048) return { error: "Source URL must be at most 2,048 characters." };
       try {
@@ -59,7 +59,7 @@ function parseInput(value: unknown, partial = false): { data?: Partial<Knowledge
     data.tags = [...new Set(tags.map((tag: string) => tag.trim().toLowerCase()))];
   }
   if (!partial || Object.hasOwn(value, "projectId")) {
-    const projectId = value.projectId === null || value.projectId === "" ? null : value.projectId;
+    const projectId = (!partial && !Object.hasOwn(value, "projectId")) || value.projectId === null || value.projectId === "" ? null : value.projectId;
     if (projectId !== null && (typeof projectId !== "string" || !/^[0-9a-f-]{36}$/i.test(projectId))) return { error: "Project ID is invalid." };
     data.projectId = projectId as string | null;
   }
