@@ -9,7 +9,7 @@ function validTimezone(value: string) { try { new Intl.DateTimeFormat("en", { ti
 function validRecurrence(value: unknown): value is { frequency: typeof frequencies[number]; interval: number; weekdays?: number[] } {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
-  if (!frequencies.includes(v.frequency as typeof frequencies[number]) || !Number.isInteger(v.interval) || Number(v.interval) < 1 || Number(v.interval) > 365) return false;
+  if (v.frequency !== "none" || !frequencies.includes(v.frequency as typeof frequencies[number]) || !Number.isInteger(v.interval) || Number(v.interval) < 1 || Number(v.interval) > 365) return false;
   if (v.frequency === "weekly" && v.weekdays !== undefined && (!Array.isArray(v.weekdays) || v.weekdays.length > 7 || v.weekdays.some(d => !Number.isInteger(d) || Number(d) < 1 || Number(d) > 7))) return false;
   return Object.keys(v).every(k => ["frequency","interval","weekdays"].includes(k));
 }
@@ -56,18 +56,44 @@ export async function PATCH(request:Request) {
   let input:Record<string,unknown>;
   try { const body=await request.json(); if(!body||typeof body!=="object"||Array.isArray(body)) throw new Error(); input=body as Record<string,unknown>; } catch { return NextResponse.json({error:"A valid JSON body is required."},{status:400,headers:noStore}); }
   const id=typeof input.id==="string"?input.id:"";
-  const status=typeof input.status==="string"?input.status:"";
-  if(!/^[0-9a-f-]{36}$/i.test(id)||!["dismissed","completed"].includes(status)) return NextResponse.json({error:"A valid reminder ID and terminal status are required."},{status:400,headers:noStore});
+  if(!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({error:"A valid reminder ID is required."},{status:400,headers:noStore});
+  const status=typeof input.status==="string"?input.status:null;
+  if(status!==null) {
+    if(!["dismissed","completed"].includes(status)) return NextResponse.json({error:"Only completed or dismissed are valid reminder terminal states."},{status:400,headers:noStore});
+    try {
+      const result=await pool.query(
+        `WITH updated AS (
+          UPDATE personal_reminders SET status=$3,dismissed_at=CASE WHEN $3='dismissed' THEN now() ELSE NULL END,completed_at=CASE WHEN $3='completed' THEN now() ELSE NULL END,updated_at=now()
+          WHERE id=$1 AND owner_id=$2 AND status='pending' RETURNING id,title,status
+        ), logged AS (
+          INSERT INTO activity_events(owner_id,actor_type,event_type,resource_type,resource_id,summary,details)
+          SELECT $2,'owner','reminder.'||status,'reminder',id::text,'Updated reminder: '||title,jsonb_build_object('status',status) FROM updated
+        ) SELECT * FROM updated`,
+        [id,owner.ownerId,status]
+      );
+      if(!result.rowCount) return NextResponse.json({error:"Pending reminder not found."},{status:404,headers:noStore});
+      return NextResponse.json({reminder:result.rows[0]},{headers:noStore});
+    } catch { return NextResponse.json({error:"Reminder could not be updated."},{status:503,headers:noStore}); }
+  }
+
+  const title=input.title===undefined?null:(typeof input.title==="string"?input.title.trim():"");
+  const notes=input.notes===undefined?null:(typeof input.notes==="string"?input.notes:null);
+  const dueAt=input.dueAt===undefined?null:(typeof input.dueAt==="string"&&!Number.isNaN(Date.parse(input.dueAt))?new Date(input.dueAt).toISOString():null);
+  const timezone=input.timezone===undefined?null:(typeof input.timezone==="string"?input.timezone:null);
+  if((title!==null&&(!title||title.length>240))||(notes===null&&input.notes!==undefined)||(notes!==null&&notes.length>5000)||(input.dueAt!==undefined&&!dueAt)||(timezone!==null&&!validTimezone(timezone))||(!title&&!notes&&dueAt===null&&timezone===null)) {
+    return NextResponse.json({error:"Provide valid reminder fields to update."},{status:400,headers:noStore});
+  }
   try {
     const result=await pool.query(
       `WITH updated AS (
-        UPDATE personal_reminders SET status=$3,dismissed_at=CASE WHEN $3='dismissed' THEN now() ELSE NULL END,completed_at=CASE WHEN $3='completed' THEN now() ELSE NULL END,updated_at=now()
-        WHERE id=$1 AND owner_id=$2 AND status='pending' RETURNING id,title,status
+        UPDATE personal_reminders SET title=COALESCE($3,title),notes=COALESCE($4,notes),due_at=COALESCE($5,due_at),timezone=COALESCE($6,timezone),updated_at=now()
+        WHERE id=$1 AND owner_id=$2 AND status='pending'
+        RETURNING id,title,notes,due_at,timezone,status,recurrence,updated_at
       ), logged AS (
         INSERT INTO activity_events(owner_id,actor_type,event_type,resource_type,resource_id,summary,details)
-        SELECT $2,'owner','reminder.'||status,'reminder',id::text,'Updated reminder: '||title,jsonb_build_object('status',status) FROM updated
+        SELECT $2,'owner','reminder.updated','reminder',id::text,'Edited reminder: '||title,jsonb_build_object('due_at',due_at,'timezone',timezone) FROM updated
       ) SELECT * FROM updated`,
-      [id,owner.ownerId,status]
+      [id,owner.ownerId,title,notes,dueAt,timezone]
     );
     if(!result.rowCount) return NextResponse.json({error:"Pending reminder not found."},{status:404,headers:noStore});
     return NextResponse.json({reminder:result.rows[0]},{headers:noStore});
