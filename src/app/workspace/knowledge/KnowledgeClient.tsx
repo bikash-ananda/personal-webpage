@@ -16,6 +16,8 @@ export default function KnowledgeClient() {
   const [title,setTitle] = useState("");
   const [body,setBody] = useState("");
   const [tags,setTags] = useState("");
+  const [sourceUri,setSourceUri] = useState("");
+  const [editingId,setEditingId] = useState<string | null>(null);
   const [contentType,setContentType] = useState("note");
   const [sensitivity,setSensitivity] = useState("private");
   const [loading,setLoading] = useState(true);
@@ -41,15 +43,21 @@ export default function KnowledgeClient() {
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError("");
     try {
-      const response=await fetch("/api/knowledge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-        title,body,contentType,sensitivity,tags:tags.split(",").map(t=>t.trim()).filter(Boolean)
+      const response=await fetch("/api/knowledge",{method:editingId?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        ...(editingId?{id:editingId}:{}),title,body,contentType,sensitivity,sourceUri:sourceUri.trim()||null,tags:tags.split(",").map(t=>t.trim()).filter(Boolean)
       })});
       const data=await response.json();
       if (!response.ok) throw new Error(data.error || "Could not save this note.");
-      setTitle("");setBody("");setTags("");setContentType("note");setSensitivity("private");
+      setTitle("");setBody("");setTags("");setSourceUri("");setEditingId(null);setContentType("note");setSensitivity("private");
       await load(query);
     } catch(e) { setError(e instanceof Error?e.message:"Could not save this note."); }
     finally { setSaving(false); }
+  }
+
+  function beginEdit(item:KnowledgeItem) {
+    setEditingId(item.id);setTitle(item.title);setBody(item.body);setTags(item.tags?.join(", ")||"");
+    setSourceUri(item.source_uri||"");setContentType(item.content_type);setSensitivity(item.sensitivity);
+    window.scrollTo({top:0,behavior:"smooth"});
   }
 
   async function archive(id:string) {
@@ -91,8 +99,10 @@ export default function KnowledgeClient() {
             <label style={{display:"grid",gap:6,fontSize:12,color:"#aab8ce"}}>Type<select value={contentType} onChange={e=>setContentType(e.target.value)} style={field}>{["note","document","url","conversation","research","file"].map(v=><option key={v} value={v}>{v}</option>)}</select></label>
             <label style={{display:"grid",gap:6,fontSize:12,color:"#aab8ce"}}>Privacy<select value={sensitivity} onChange={e=>setSensitivity(e.target.value)} style={field}>{["normal","private","sensitive","restricted"].map(v=><option key={v} value={v}>{v}</option>)}</select></label>
           </div>
+          <label style={{display:"grid",gap:6,fontSize:12,color:"#aab8ce"}}>Source URL (optional)<input type="url" value={sourceUri} onChange={e=>setSourceUri(e.target.value)} placeholder="https://…" style={field}/></label>
           <label style={{display:"grid",gap:6,fontSize:12,color:"#aab8ce"}}>Tags, comma separated<input value={tags} onChange={e=>setTags(e.target.value)} placeholder="robotics, learning, decision" style={field}/></label>
-          <button disabled={saving||!title.trim()} style={{...button,justifyContent:"center",opacity:saving?0.65:1}}>{saving?"Saving…":"Save to my knowledge"}</button>
+          <button disabled={saving||!title.trim()} style={{...button,justifyContent:"center",opacity:saving?0.65:1}}>{saving?"Saving…":editingId?"Update knowledge":"Save to my knowledge"}</button>
+          {editingId&&<button type="button" onClick={()=>{setEditingId(null);setTitle("");setBody("");setTags("");setSourceUri("");}} style={{...button,background:"transparent",border:"1px solid rgba(165,184,218,.25)",color:"#edf3ff",justifyContent:"center"}}>Cancel editing</button>}
           <small style={{color:"#64738d",lineHeight:1.5}}>Records are private to your owner account. Saving creates an activity entry without copying note contents into the activity log.</small>
         </form>
 
@@ -103,9 +113,10 @@ export default function KnowledgeClient() {
           {loading?<p style={{color:"#91a0b9"}}>Loading your knowledge…</p>:items.length===0?<div style={{padding:24,textAlign:"center",border:"1px dashed rgba(165,184,218,.2)",borderRadius:13,color:"#91a0b9"}}><BookOpen size={24}/><p>No matching knowledge yet. Capture your first note.</p></div>:items.map(item=><article key={item.id} style={{background:"#101727",border:"1px solid rgba(165,184,218,.12)",borderRadius:13,padding:16}}>
             <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"start"}}>
               <div style={{minWidth:0}}><div style={{display:"flex",gap:7,alignItems:"center",color:"#91a0b9",fontSize:10,textTransform:"uppercase"}}><FileText size={13}/>{item.content_type} · {item.sensitivity}</div><h2 style={{fontSize:16,margin:"9px 0",overflowWrap:"anywhere"}}>{item.title}</h2></div>
-              <button type="button" aria-label={"Archive "+item.title} onClick={()=>void archive(item.id)} style={{background:"transparent",border:"1px solid rgba(244,154,154,.25)",color:"#f49a9a",borderRadius:8,padding:8,cursor:"pointer"}}><Trash2 size={15}/></button>
+              <div style={{display:"flex",gap:6}}><button type="button" aria-label={"Edit "+item.title} onClick={()=>beginEdit(item)} style={{background:"transparent",border:"1px solid rgba(145,186,255,.25)",color:"#91baff",borderRadius:8,padding:8,cursor:"pointer"}}>Edit</button><button type="button" aria-label={"Archive "+item.title} onClick={()=>void archive(item.id)} style={{background:"transparent",border:"1px solid rgba(244,154,154,.25)",color:"#f49a9a",borderRadius:8,padding:8,cursor:"pointer"}}><Trash2 size={15}/></button></div>
             </div>
             {item.body&&<p style={{color:"#aab8ce",fontSize:13,lineHeight:1.65,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{item.body.length>600?item.body.slice(0,600)+"…":item.body}</p>}
+            {item.source_uri&&<a href={item.source_uri} target="_blank" rel="noreferrer" style={{display:"inline-block",color:"#91baff",fontSize:12,overflowWrap:"anywhere"}}>Open source ↗</a>}
             <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:10}}>{item.tags?.map(tag=><span key={tag} style={{background:"rgba(145,186,255,.09)",color:"#a9c9ff",borderRadius:20,padding:"4px 8px",fontSize:10}}>#{tag}</span>)}</div>
             <div style={{color:"#64738d",fontSize:10,marginTop:12}}>Updated {new Date(item.updated_at).toLocaleString()}</div>
           </article>)}
