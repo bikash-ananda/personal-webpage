@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS personal_routines (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS personal_routines_owner_active_idx ON personal_routines(owner_id,is_active);
+CREATE UNIQUE INDEX IF NOT EXISTS personal_routines_id_owner_uq ON personal_routines(id,owner_id);
 
 CREATE TABLE IF NOT EXISTS routine_occurrences (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
