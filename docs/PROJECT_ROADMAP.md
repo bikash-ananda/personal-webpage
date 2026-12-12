@@ -1,12 +1,48 @@
+# Current product and delivery decisions — 2026-12-12
+
+This section supersedes conflicting historical workflow/deployment instructions below. Historical milestone notes are retained as an audit trail; they are not automatically current.
+
+## Owner-approved operating decisions
+
+- Canonical repository branch: `main`. Work directly on main; avoid unnecessary branches.
+- Canonical product domain: `bikashbhattarai.com.np` (apex domain).
+- Hosting target: Contabo VPS, Ubuntu 24.04.5. Do not treat Vercel as the production host.
+- Preserve all unrelated VPS projects, shared host Caddy, DNS, firewall and credentials.
+- Keep the VPS as a lightweight control plane. Heavy vision/audio inference and local model workloads belong on a suitable client/PC or separately approved compute.
+- Build one assistant brain, one owner identity, one permission-aware memory system and one agent orchestration/policy layer for web, mobile, desktop and future robot clients.
+- Mobile-first, accessible, high-legibility UI is mandatory.
+- Camera and microphone are off by default and require explicit user action. Do not claim visual understanding, identity recognition, gaze tracking or full-duplex voice until implemented and verified.
+- Consequential external writes, production infrastructure changes and physical actuation require action-specific owner approval.
+- Use the Spec Kit workflow in `AGENTS.md`, `.specify/` and `specs/`.
+
+## Product delivery sequence
+
+1. **Stabilize the existing foundation:** verify auth, database migrations, provider gateway, planner approval flow, agent policy boundary, PWA and current deployment targets.
+2. **Make the core assistant real:** canonical conversations, durable agent runs, cancellation, visible status, usage/error reporting and owner-scoped memory.
+3. **First effective agents:** Project Manager / Chief of Staff and Research, using bounded read-only tools first and explicit approvals for writes.
+4. **Human Companion:** improve browser voice experience and consent-led visual understanding; retain text fallback and privacy indicators.
+5. **Cross-device clients:** shared versioned APIs for PWA, Android/iPhone and desktop; preserve one canonical assistant/memory.
+6. **Robot prototype:** device pairing/revocation, telemetry and local safety controller before any physical actuation.
+7. **Additional integrations and specialists:** add only when permissions, tests, cost and operational capacity are clear.
+
+## Current status truth
+
+- Spec Kit repository workflow and constitution have been added to `main`.
+- Feature specifications now cover the Human Companion baseline, unified AI brain/agent orchestration and future robot companion.
+- CI and deployment must be checked against the latest commit. Earlier CI failures caused by SSH timeout are deployment connectivity failures, not evidence that code validation failed.
+- No feature is considered production deployed solely because its source is committed or CI build passes.
+
+---
+
 # Personal AI OS — Single Source of Truth Roadmap
 
-Last updated: 2026-11-19
+Last updated: 2026-12-12
 
 This document is the working checklist for the Personal AI OS project. Update it whenever a milestone changes so decisions and unfinished work are not lost between sessions.
 
 ## Non-negotiable project rules
 
-- Work only on `integration/bikash-personal-ai-os` until the owner explicitly approves a merge.
+- Work directly on `main` as the owner has explicitly directed; do not create unnecessary branches.
 - Never deploy this project to Contabo without explicit owner approval after tests pass.
 - Do not alter, restart, proxy over, or consume reserved resources from the other VPS projects.
 - Free-first: no paid API is required; no automatic paid fallback. External model providers remain disabled unless the owner explicitly opts in.
@@ -32,10 +68,10 @@ This document is the working checklist for the Personal AI OS project. Update it
 
 ### Validation state
 
-- Branch is ahead of `main`; keep it isolated.
+- The active development branch is `main`; current CI status must be checked for the exact commit.
 - A previous CI run failed during `npm install` because `package.json` contained a literal escaped newline. The manifest has been corrected.
 - Agent runtime and AI gateway tests were added to CI after that failure.
-- Latest Vercel status at last check: pending. Do not claim the build is green until the provider reports success.
+- Deployment is VPS-based. GitHub Actions preview deployment and apex-domain production deployment are distinct; never assume a Vercel deployment.
 - Database migration/activity journal smoke test passed in the previous CI run.
 - No production deployment has been performed.
 
@@ -44,7 +80,7 @@ This document is the working checklist for the Personal AI OS project. Update it
 1. **Restore green validation**
    - Confirm latest GitHub Actions run completes dependency install, both policy tests, typecheck, lint, production build and database migration tests.
    - Inspect and fix the first failing step; do not bypass checks.
-   - Retrieve the actual Vercel build log if its status fails.
+   - Retrieve the actual GitHub Actions job log if validation or VPS preview deployment fails.
 
 2. **Finish AI gateway operational layer**
    - Add owner dashboard visibility for configured providers, local/hosted classification and safe configuration state.
@@ -85,7 +121,7 @@ A milestone is not complete because code was added. It is complete only when tes
 ### 1. CI/CD baseline — complete on development branch
 - GitHub Actions validate job passed: agent runtime tests, AI Gateway tests, TypeScript, ESLint and production build.
 - Database job passed: core, hardware inventory, immutable stock ledger migrations and Activity Journal smoke test.
-- Vercel check passed for the validated commit. This is a build/deployment check only; no Contabo production deployment was performed.
+- CI validation passed for the validated commit at that historical point. This does not establish a Contabo deployment.
 - Latest validated commit at the time of this update: `23215e8991465358ae049288039fc263e4134ff0`. New integration work below is pending a fresh CI run.
 
 ### 2. AI Provider Manager — first UI/API slice implemented
