@@ -1,3 +1,18 @@
+# Current architecture decisions — 2026-12-12
+
+This document describes the target architecture, not a claim that every component is already implemented. Where older recommendations conflict with these current owner-approved decisions, this section takes precedence.
+
+- One canonical assistant brain, owner identity, memory service, model gateway and agent policy/orchestration layer must serve web/PWA, Android, iPhone, desktop and future robot clients.
+- The existing Next.js application, Better Auth owner session, PostgreSQL, model gateway, agent planner/policy boundary and Human Companion are foundations to extend—not replace with parallel systems.
+- Work directly on `main`; do not create unnecessary branches.
+- Intended deployment is the owner's Contabo VPS and canonical apex domain `bikashbhattarai.com.np`, not Vercel.
+- Keep the VPS lightweight and isolated from other hosted projects. Heavy media inference and local model workloads must not be placed on the shared VPS without a separately approved capacity plan.
+- Human Companion camera/microphone are explicit opt-in. Current local camera preview is not visual understanding. Face recognition, gaze tracking, emotion inference and full-duplex streaming remain future work until tested.
+- The future robot is a client/device of the same assistant platform, not a separate AI brain. Real-time motor/safety loops remain local to the device and cannot be delegated to an LLM.
+- Use `.specify/memory/constitution.md` and the Spec Kit workflow for feature delivery.
+
+---
+
 # Bikash Personal AI OS — Product & Technical Architecture
 
 **Product:** Bikash Personal AI OS  
@@ -179,7 +194,7 @@ Initial topology must be isolated from existing VPS applications:
 - Bind application ports to loopback only; use the existing host-level Caddy as the sole public reverse proxy after an approved cutover.
 - Never launch another Caddy instance or change shared Caddy configuration during development.
 - No host-wide Docker cleanup, firewall reset, port takeover or shared resource pruning.
-- Staging hostname/subdomain first; production domain switch only after acceptance and rollback rehearsal.
+- Use an isolated VPS preview target for validation; canonical apex domain `bikashbhattarai.com.np` is the intended product domain. Production cutover requires acceptance, backup/restore and explicit owner approval.
 - Local development uses separate compose project and volumes from staging/production.
 
 ## 10. Delivery strategy
@@ -187,7 +202,7 @@ Initial topology must be isolated from existing VPS applications:
 ### Release 0 — Architecture and repository foundation
 - Verify repository state and current production deployment.
 - Establish app structure, conventions, ADRs, CI checks and secret policy.
-- Keep main branch untouched; all changes on feature branches and reviewed PRs.
+- Work directly on `main` as explicitly directed by the owner; avoid unnecessary branches and keep commits small and auditable.
 
 ### Release 1 — Unified identity and workspace shell
 - New Next.js experience with public portfolio and authenticated workspace.
