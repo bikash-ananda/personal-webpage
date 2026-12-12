@@ -80,7 +80,8 @@ export async function PATCH(request:Request) {
   const notes=input.notes===undefined?null:(typeof input.notes==="string"?input.notes:null);
   const dueAt=input.dueAt===undefined?null:(typeof input.dueAt==="string"&&!Number.isNaN(Date.parse(input.dueAt))?new Date(input.dueAt).toISOString():null);
   const timezone=input.timezone===undefined?null:(typeof input.timezone==="string"?input.timezone:null);
-  if((title!==null&&(!title||title.length>240))||(notes===null&&input.notes!==undefined)||(notes!==null&&notes.length>5000)||(input.dueAt!==undefined&&!dueAt)||(timezone!==null&&!validTimezone(timezone))||(!title&&!notes&&dueAt===null&&timezone===null)) {
+  const hasChanges=["title","notes","dueAt","timezone"].some(key=>Object.hasOwn(input,key));
+  if((title!==null&&(!title||title.length>240))||(notes===null&&input.notes!==undefined)||(notes!==null&&notes.length>5000)||(input.dueAt!==undefined&&!dueAt)||(timezone!==null&&!validTimezone(timezone))||!hasChanges) {
     return NextResponse.json({error:"Provide valid reminder fields to update."},{status:400,headers:noStore});
   }
   try {
