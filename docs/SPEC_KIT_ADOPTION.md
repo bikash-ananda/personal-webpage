@@ -38,6 +38,10 @@ For bugs, record reproduction, root cause, fix and regression test. For major id
 - Do not overwrite historical roadmap/status documents merely to make them appear current; reconcile conflicts explicitly in a scoped documentation task.
 - Reassess whether the full Specify CLI is useful only if the team later needs generated agent-specific commands, presets, extensions or automated workflows.
 
-## First governed feature
+## Initial governed feature set
 
-The first example is `specs/001-human-companion/`. It documents the currently implemented browser companion slice and explicitly separates it from future visual understanding, streaming/full-duplex audio and robot integration. The specification does not claim those future capabilities are already implemented.
+- `specs/001-human-companion/` documents the existing browser companion baseline and separates it from future visual understanding, streaming/full-duplex audio and robot integration.
+- `specs/002-unified-ai-brain/` defines the canonical assistant, shared memory, orchestrator and first specialist-agent delivery path.
+- `specs/003-robot-human-companion/` defines the consent-led multimodal companion and future robot-client architecture, including device security and local physical safety.
+
+These specifications describe target behavior and phased work; they do not claim future capabilities are already implemented.
