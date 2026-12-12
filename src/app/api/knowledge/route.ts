@@ -81,7 +81,7 @@ export async function GET(request: Request) {
   const projectId = (url.searchParams.get("projectId") || "").trim();
   const rawLimit = url.searchParams.get("limit");
   const rawOffset = url.searchParams.get("offset");
-  const validInteger = (value: string | null) => value === null || /^\\d+$/.test(value);
+  const validInteger = (value: string | null) => value === null || /^\d+$/.test(value);
   if (q.length > 200 || tag.length > 40 || (projectId && !/^[0-9a-f-]{36}$/i.test(projectId))
       || !validInteger(rawLimit) || !validInteger(rawOffset)) {
     return NextResponse.json({ error: "Search filters are invalid or too long." }, { status: 400, headers: noStore });
