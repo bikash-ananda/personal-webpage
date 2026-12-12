@@ -41,7 +41,7 @@ export default function DailyLifeClient(){
   catch(e){setError(e instanceof Error?e.message:"Could not save.");return false;}
   finally{setSaving(false);}
  }
- async function reminder(e:React.FormEvent){e.preventDefault();if(!dueAt)return;const ok=await submit("/api/daily-life/reminders",{title,dueAt:new Date(dueAt).toISOString(),timezone:zone});if(ok){setTitle("");setDueAt("");}}
+ async function reminder(e:React.FormEvent){e.preventDefault();if(!dueAt)return;const ok=await submit("/api/daily-life/reminders",{title,dueAt:new Date(dueAt+":00+05:45").toISOString(),timezone:zone});if(ok){setTitle("");setDueAt("");}}
  async function goal(e:React.FormEvent){e.preventDefault();const ok=await submit("/api/daily-life/goals",{title:goalTitle,targetValue:goalTarget?Number(goalTarget):null,currentValue:0});if(ok){setGoalTitle("");setGoalTarget("");}}
  async function routine(e:React.FormEvent){e.preventDefault();const ok=await submit("/api/daily-life/routines",{title:routineTitle,timezone:zone,recurrence:{frequency:routineFrequency,interval:1,...(routineFrequency==="weekly"?{weekdays:routineWeekdays}:{})}});if(ok)setRoutineTitle("");}
  async function reminderAction(id:string,status:string){const r=await fetch("/api/daily-life/reminders",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status})});const d=await r.json();if(!r.ok){setError(d.error||"Could not update reminder.");return;}await load();}
