@@ -56,6 +56,11 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install application dependencies for route integration tests
+        run: npm install --ignore-scripts
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Create minimal Better Auth user table fixture
@@ -78,6 +83,10 @@ jobs:
         env:
           PGPASSWORD: personal_os_test
         run: psql -h 127.0.0.1 -U personal_os_test -d personal_os_test -v ON_ERROR_STOP=1 -f db/tests/activity_journal_smoke.sql
+      - name: Test Personal Knowledge routes against PostgreSQL
+        env:
+          DATABASE_URL: postgres://personal_os_test:personal_os_test@127.0.0.1:5432/personal_os_test
+        run: node scripts/test-knowledge-db.mjs
 
   deploy-preview:
     name: Deploy Personal AI OS preview
