@@ -32,6 +32,17 @@ BEGIN
   RETURNING id INTO routine_a;
   INSERT INTO routine_occurrences(routine_id,owner_id,local_date,status)
   VALUES (routine_a,'daily-owner-a','2026-12-12','completed');
+  INSERT INTO routine_occurrences(routine_id,owner_id,local_date,status)
+  VALUES (routine_a,'daily-owner-a','2026-12-12','skipped')
+  ON CONFLICT (routine_id,local_date) DO UPDATE SET status=EXCLUDED.status;
+  IF (SELECT count(*) FROM routine_occurrences WHERE routine_id=routine_a AND local_date='2026-12-12') <> 1 THEN
+    RAISE EXCEPTION 'routine occurrence upsert is not idempotent';
+  END IF;
+
+  IF ('2026-12-12'::date::timestamp AT TIME ZONE 'Asia/Kathmandu') <> '2026-12-11 18:15:00+00'::timestamptz
+     OR (('2026-12-12'::date + 1)::timestamp AT TIME ZONE 'Asia/Kathmandu') <> '2026-12-12 18:15:00+00'::timestamptz THEN
+    RAISE EXCEPTION 'Asia/Kathmandu local-day UTC boundaries are incorrect';
+  END IF;
 
   BEGIN
     INSERT INTO routine_occurrences(routine_id,owner_id,local_date,status)
